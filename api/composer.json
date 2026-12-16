@@ -27,6 +27,8 @@
         "fleetbase/customer-portal-api": "^0.1.0",
         "fleetbase/storefront-api": "^0.5.0",
         "fleetbase/ledger-api": "^0.1.0",
+        "fleetbase/pallet-api": "0.1.0",
+        "fleetbase/pallet-integration": "1.0.0",
         "fleetbase/valhalla-api": "^0.1.0",
         "fleetbase/vroom-api": "^0.1.0",
         "guzzlehttp/guzzle": "^7.0.1",
@@ -55,6 +57,16 @@
     },
     "repositories": [
         {
+            "type": "path",
+            "url": "integrations/pallet",
+            "options": { "symlink": false }
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/fleetbase/pallet.git",
+            "only": ["fleetbase/pallet-api"]
+        },
+        {
             "type": "composer",
             "url": "https://registry.fleetbase.io",
             "canonical": false,
@@ -63,6 +75,7 @@
                 "fleetbase/fleetops-api",
                 "fleetbase/storefront-api",
                 "fleetbase/ledger-api",
+                "fleetbase/pallet-api",
                 "fleetbase/customer-portal-api",
                 "fleetbase/ai",
                 "fleetbase/valhalla-api",

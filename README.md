@@ -154,6 +154,10 @@ Fleetbase is made up of modules that install into the console as extensions. Eac
 
 Fleetbase has three open-source mobile apps, all built with React Native. They connect to Fleetbase Cloud or to your own self-hosted instance, and you can rebrand them and publish them to the App Store and Google Play under your own name.
 
+This checkout includes the official Navigator companion app and an integration with the existing API. See [Navigator setup, architecture and verification](docs/navigator-integration.md).
+
+The official Storefront customer app is integrated separately at `http://localhost:8085`, using the existing commerce API and Fleet-Ops orders. The management console remains at `http://localhost:4200/storefront`. See [Storefront app setup and verification](docs/storefront-app-integration.md).
+
 ### Navigator App
 
 <table>
@@ -275,6 +279,8 @@ Release pull requests run the same benchmark as a check. Errors and broken rate-
 [`erd.svg`](erd.svg) is an entity relationship diagram of the full Fleetbase database: core, Fleet&#8209;Ops, Storefront and the other bundled extensions. A [dark version](erd-dark.svg) is also available. A workflow regenerates both from the migrations on every release branch and opens a pull request with the update, so the diagram always matches the latest release.
 
 ## Extensions
+
+This installation includes the official Pallet 0.1.0 warehouse extension. See [Pallet setup, usage, integrations and validation](PALLET.md).
 
 Extensions add features, integrate external systems, or change how Fleetbase behaves. Browse and install them from the console or with the [Fleetbase CLI](https://www.fleetbase.io/docs/cli), and publish your own to the marketplace as free or paid extensions.
 

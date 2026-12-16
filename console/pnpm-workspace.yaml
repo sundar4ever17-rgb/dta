@@ -16,6 +16,7 @@ allowBuilds:
   core-js: false
   fsevents: false
 minimumReleaseAgeExclude:
+  - '@fleetbase/pallet-engine@0.1.0'
   - '@fleetbase/ember-core@0.3.27'
   - '@fleetbase/ember-ui@0.4.7'
   - '@fleetbase/fleetops-data@0.2.4'

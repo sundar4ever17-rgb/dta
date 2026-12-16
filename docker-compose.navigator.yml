@@ -1,0 +1,29 @@
+# Append after the existing compose files, including docker-compose.pallet.yml.
+x-navigator-api: &navigator-api
+  image: fleetbase-api:navigator
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.navigator-api
+    args:
+      FLEETBASE_API_BASE: ${NAVIGATOR_API_BASE_IMAGE:-fleetbase-api:pallet}
+
+services:
+  application:
+    <<: *navigator-api
+  queue:
+    <<: *navigator-api
+  scheduler:
+    <<: *navigator-api
+  navigator:
+    image: fleetbase-navigator:3.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.navigator
+    restart: unless-stopped
+    env_file:
+      - .navigator.env
+    ports:
+      - "${NAVIGATOR_BIND_ADDRESS:-127.0.0.1}:${NAVIGATOR_PORT:-8080}:8080"
+    depends_on:
+      - httpd
+      - socket

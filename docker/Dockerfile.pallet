@@ -1,0 +1,9 @@
+# Add this repository's locked dependencies to the existing Fleetbase runtime.
+# Application, queue and scheduler must all use the resulting image.
+ARG FLEETBASE_API_BASE=fleetbase/fleetbase-api@sha256:77a2cdc73de220926a2f8871aa7bc8dfb5b70a3138f2782edf23c304d3c8fd65
+FROM ${FLEETBASE_API_BASE}
+WORKDIR /fleetbase/api
+COPY --chown=www-data:www-data api/composer.json api/composer.lock ./
+COPY --chown=www-data:www-data api/integrations ./integrations
+RUN composer install --no-dev --no-scripts --no-interaction --optimize-autoloader \
+    && php artisan package:discover --ansi

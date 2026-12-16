@@ -4,6 +4,8 @@ __pycache__/
 .fleetbase-dev-links.json
 .env
 .env.backup
+.navigator.env
+.storefront-app.env
 .phpunit.result.cache
 .pnpm-store
 .tool-versions

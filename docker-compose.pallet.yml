@@ -1,0 +1,16 @@
+# Append this after the existing compose files; all data/configuration mounts remain in place.
+x-pallet-api: &pallet-api
+  image: fleetbase-api:pallet
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.pallet
+
+services:
+  application:
+    <<: *pallet-api
+  queue:
+    <<: *pallet-api
+  scheduler:
+    <<: *pallet-api
+  console:
+    image: fleetbase-console:pallet

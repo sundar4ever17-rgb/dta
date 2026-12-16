@@ -1,0 +1,28 @@
+x-storefront-api: &storefront-api
+  image: fleetbase-api:storefront-app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.storefront-api
+    args:
+      FLEETBASE_API_BASE: ${STOREFRONT_API_BASE_IMAGE:-fleetbase-api:navigator}
+
+services:
+  application:
+    <<: *storefront-api
+  queue:
+    <<: *storefront-api
+  scheduler:
+    <<: *storefront-api
+  storefront-app:
+    image: fleetbase-storefront-app:0.1.6
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.storefront-app
+    restart: unless-stopped
+    env_file:
+      - .storefront-app.env
+    ports:
+      - "${STOREFRONT_APP_BIND_ADDRESS:-127.0.0.1}:${STOREFRONT_APP_PORT:-8085}:8082"
+    depends_on:
+      - httpd
+      - socket

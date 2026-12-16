@@ -1,0 +1,9 @@
+# Layer onto the existing API image, including locally installed integrations.
+# Override FLEETBASE_API_BASE for another deployment's existing API image.
+ARG FLEETBASE_API_BASE=fleetbase-api:pallet
+FROM ${FLEETBASE_API_BASE}
+WORKDIR /fleetbase/api
+COPY --chown=www-data:www-data api/app/Providers/NavigatorServiceProvider.php app/Providers/
+COPY --chown=www-data:www-data api/app/Http/Middleware/AuthenticateNavigatorRequests.php app/Http/Middleware/
+COPY --chown=www-data:www-data api/config/navigator.php api/config/app.php config/
+RUN rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php

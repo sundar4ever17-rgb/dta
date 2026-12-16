@@ -1,0 +1,8 @@
+# Preserve the currently customized API, including Pallet and Navigator.
+ARG FLEETBASE_API_BASE=fleetbase-api:navigator
+FROM ${FLEETBASE_API_BASE}
+WORKDIR /fleetbase/api
+COPY --chown=www-data:www-data api/app/Providers/AppServiceProvider.php api/app/Providers/StorefrontAppServiceProvider.php app/Providers/
+COPY --chown=www-data:www-data api/app/Http/Middleware/StorefrontAppSession.php api/app/Http/Middleware/AuthorizeStorefrontCustomerResource.php app/Http/Middleware/
+COPY --chown=www-data:www-data api/config/storefront-app.php config/
+RUN rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php

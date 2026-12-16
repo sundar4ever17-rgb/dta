@@ -45,3 +45,9 @@
 [submodule "packages/ai"]
 	path = packages/ai
 	url = git@github.com:fleetbase/ai.git
+[submodule "apps/navigator"]
+	path = apps/navigator
+	url = https://github.com/fleetbase/navigator-app.git
+[submodule "apps/storefront"]
+	path = apps/storefront
+	url = https://github.com/fleetbase/storefront-app.git

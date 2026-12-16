@@ -1,0 +1,19 @@
+FROM node:22-bookworm-slim AS build
+WORKDIR /navigator
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ git ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && corepack enable && corepack prepare yarn@3.6.4 --activate
+COPY apps/navigator/ ./
+RUN yarn install --immutable
+COPY integrations/navigator/webpack.config.cjs ./integration.webpack.cjs
+RUN yarn webpack --mode production --config integration.webpack.cjs
+
+FROM nginx:1.27-alpine
+COPY --from=build /navigator/dist /usr/share/nginx/html
+COPY integrations/navigator/nginx.conf /etc/nginx/conf.d/default.conf
+COPY integrations/navigator/public-config.template.js /opt/navigator/public-config.template.js
+COPY integrations/navigator/40-navigator-config.sh /docker-entrypoint.d/40-navigator-config.sh
+RUN chmod +x /docker-entrypoint.d/40-navigator-config.sh
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1

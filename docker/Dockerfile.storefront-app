@@ -1,0 +1,25 @@
+FROM node:22-bookworm-slim AS dependencies
+WORKDIR /storefront
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ git ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && corepack enable && corepack prepare yarn@3.6.4 --activate
+COPY apps/storefront/ ./
+RUN yarn install --immutable
+
+FROM dependencies AS build
+COPY integrations/storefront/brand ./brand
+COPY integrations/storefront/webpack.config.cjs ./integration.webpack.cjs
+ENV TAMAGUI_TARGET=web
+RUN yarn patch-package && yarn brand:link \
+    && yarn test --ci --runInBand --runTestsByPath __tests__/commerce/checkout-capture.test.ts __tests__/commerce/checkout-requirements.test.ts __tests__/commerce/session.test.ts __tests__/navigation/auth-redirect.test.ts __tests__/ui/cart-display.test.ts \
+    && yarn webpack --mode production --config integration.webpack.cjs
+
+FROM nginx:1.27-alpine
+COPY --from=build /storefront/dist /usr/share/nginx/html
+COPY integrations/storefront/nginx.conf /etc/nginx/conf.d/default.conf
+COPY integrations/storefront/public-config.template.js /opt/storefront/public-config.template.js
+COPY integrations/storefront/40-storefront-config.sh /docker-entrypoint.d/40-storefront-config.sh
+RUN chmod +x /docker-entrypoint.d/40-storefront-config.sh
+EXPOSE 8082
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8082/health || exit 1

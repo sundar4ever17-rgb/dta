@@ -34,7 +34,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        if (class_exists(StorefrontAppServiceProvider::class)) {
+            $this->app->register(StorefrontAppServiceProvider::class);
+        }
     }
 
     /**

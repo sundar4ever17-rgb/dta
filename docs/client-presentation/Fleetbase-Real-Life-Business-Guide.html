@@ -1,0 +1,508 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fleetbase — How a Business Uses Fleetbase Every Day</title><style>
+*{box-sizing:border-box}html{background:#e9edf2}body{margin:0;color:#263748;font-family:Arial,Helvetica,sans-serif;font-size:10.25pt;line-height:1.44;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:20px auto;background:white;position:relative;padding:19mm 17mm 19mm;box-shadow:0 6px 28px #18334a18;break-after:page;overflow:visible}
+.running-head{position:absolute;top:9mm;left:17mm;right:17mm;font-size:7.6pt;letter-spacing:1.2px;color:#718092;border-bottom:1px solid #dce5ec;padding-bottom:6px;display:flex;justify-content:space-between}
+.footer{position:absolute;bottom:9mm;left:17mm;right:17mm;border-top:1px solid #dce5ec;padding-top:7px;font-size:7.5pt;color:#718092;display:flex;justify-content:space-between}
+.content{display:flow-root}h1,h2,h3{color:#12384d;line-height:1.17;break-after:avoid}h1{font-size:40pt;margin:8px 0 20px;letter-spacing:-1.5px}h2{font-size:21pt;margin:0 0 17px;letter-spacing:-.4px;border-left:5px solid #14a29a;padding-left:12px}h3{font-size:11.7pt;margin:18px 0 8px;color:#0b7878}p{margin:0 0 11px}strong{font-weight:700}ul,ol{margin:6px 0 14px;padding-left:21px}li{margin:0 0 6px;padding-left:2px}li p{margin:0 0 5px}
+table{width:100%;border-collapse:collapse;margin:13px 0 15px;font-size:9.2pt;line-height:1.34;table-layout:fixed}th{background:#12384d;color:#fff;text-align:left;font-size:8.7pt;padding:8px 9px;vertical-align:top}td{border-bottom:1px solid #d9e4eb;vertical-align:top;padding:7px 9px;overflow-wrap:break-word}tr:nth-child(even) td{background:#f1f6f8}tr{break-inside:avoid}td:first-child{font-weight:600;color:#173c50}a{color:#0a7f85}code{font-size:.9em}blockquote{border-left:3px solid #14a29a;padding-left:12px}
+.cover{background:linear-gradient(155deg,#102e43 0%,#164b5b 72%,#137d7a 100%);color:#e2eef2;padding-top:30mm}.cover .running-head{color:#a8d2db;border-color:#376074}.cover .footer{color:#a8d2db;border-color:#376074}.cover h1{color:#fff;font-size:56pt;margin-top:28px;margin-bottom:18px}.cover h2{color:white;font-size:28pt;border:0;padding:0;max-width:560px;line-height:1.16;letter-spacing:-.5px}.cover p{font-size:11.4pt;line-height:1.58;margin-bottom:18px;max-width:570px}.cover p:first-of-type{color:#8fe1d9;font-size:13pt;margin-bottom:28px}.cover ol{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.cover li{padding:13px;background:#ffffff0b;border-top:2px solid #38b8af;font-size:10.5pt}.cover h3{color:#a8e6df}.cover .motif{height:58px;display:flex;gap:8px;margin:16px 0 28px}.cover .motif span{width:25%;display:flex;align-items:center;justify-content:center;border:1px solid #4d8892;border-radius:4px;font-size:9pt;letter-spacing:1px;color:#c0efea}
+.compact{font-size:9.8pt;line-height:1.39}.compact table{font-size:8.85pt;line-height:1.29}.compact td{padding:5px 8px}.compact h2{font-size:20pt;margin-bottom:14px}.compact p{margin-bottom:9px}.compact h3{margin-top:14px}.compact li{margin-bottom:5px}
+.flow{padding:9px 12px;background:#edf8f6;border-left:3px solid #14a29a;font-size:9.4pt}
+@page{size:A4;margin:0}@media print{html{background:white}.page{margin:0;box-shadow:none}.page:last-child{break-after:auto}}
+</style></head><body><section class="page cover" id="page-1"><div class="running-head"><span>FLEETBASE</span><span>CLIENT PRESENTATION</span></div><main class="content"><h1>Fleetbase</h1><div class="motif"><span>PLAN</span><span>DELIVER</span><span>CONTROL STOCK</span><span>REVIEW FINANCE</span></div>
+<h2>How a Business Uses Fleetbase Every Day</h2>
+<p><strong>A simple client guide to the application's modules, daily workflows, and business benefits</strong></p>
+<p>Based on the repository and installed implementation reviewed on <strong>15 December 2026</strong>.</p>
+<h3>The business story</h3>
+<p>Northstar Distribution buys grocery products, stores them in two warehouses, supplies shops and offices, and runs a small online shop. Its team uses Fleetbase to organize stock, orders, deliveries, vehicle upkeep, and customer billing.</p>
+<p>This guide follows that fictional company through an ordinary working day. Each scenario explains the business need, what staff do, what the application records, and why it helps.</p>
+<p><strong>Scope:</strong> the scenarios use implemented features. Where a feature needs service setup or a person must move information between modules, that is stated. Northstar's names, quantities, and events are examples, not actual customer records or measured results.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>01 / 13</span></div></section><section class="page " id="page-2"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>1. What Can a Business Do with Fleetbase?</h2>
+<p>Fleetbase is a shared workspace for businesses that store goods, sell products, or arrange deliveries. It helps teams keep a record of what needs to happen, who is responsible, and what has been completed.</p>
+<p>For example, a distributor can record a supplier receipt, prepare a customer shipment, assign a delivery driver, and review related billing. The individual modules support different parts of that work.</p>
+<table>
+<thead>
+<tr>
+<th>Module or area</th>
+<th>What the business can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fleet-Ops: deliveries and fleet</strong></td>
+<td>Create delivery jobs; manage customers, addresses, drivers, vehicles, routes, schedules, delivery charges, progress, and completion evidence. Record inspections, repairs, fuel, and supported vehicle-device information.</td>
+</tr>
+<tr>
+<td><strong>Pallet: warehouse and stock</strong></td>
+<td>Manage warehouses, storage locations, products, suppliers, purchasing, receipts, stock holds, picking, fulfillment, transfers, stock counts, and movement history.</td>
+</tr>
+<tr>
+<td><strong>Storefront: stores and sales</strong></td>
+<td>Manage store products, prices, variants, categories, customers, promotions, store networks, stock settings, and orders. Create associated delivery work from captured store orders.</td>
+</tr>
+<tr>
+<td><strong>Ledger: finance</strong></td>
+<td>Manage invoices, payment records, supported refunds, internal balances, financial accounts, and reports.</td>
+</tr>
+<tr>
+<td><strong>Customer Portal</strong></td>
+<td>Give linked customers a separate place to request deliveries, review orders and invoices, find documents, reuse addresses, and raise support queries.</td>
+</tr>
+<tr>
+<td><strong>IAM: staff access</strong></td>
+<td>Create users and groups, assign roles, and control who can view information or perform actions.</td>
+</tr>
+<tr>
+<td><strong>Dashboards and shared tools</strong></td>
+<td>Review summaries, search records, use reports, and keep supported discussions and attachments with the work.</td>
+</tr>
+<tr>
+<td><strong>Developers and Extensions</strong></td>
+<td>Manage permitted connections to other software and compatible application additions. Each actual business connection needs setup or development.</td>
+</tr>
+<tr>
+<td><strong>Routing support: Valhalla and VROOM</strong></td>
+<td>Support route calculation and delivery planning when the required route services are configured.</td>
+</tr>
+<tr>
+<td><strong>AI assistance</strong></td>
+<td>Ask supported operational questions and review proposed actions, including supported delivery-order drafts. This is an implemented pilot requiring setup.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Important distinction:</strong> a warehouse order, a delivery job, and an invoice are different records. They do not all appear automatically when someone creates just one of them.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>02 / 13</span></div></section><section class="page " id="page-3"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>2. Meet Northstar and Its Team</h2>
+<p>Northstar Distribution has warehouses in <strong>Bengaluru</strong> and <strong>Mysuru</strong>, eight vans, ten drivers, and an online shop. Two example customers are <strong>FreshMart Stores</strong>, a grocery retailer, and <strong>Sunrise Offices</strong>, which buys pantry supplies.</p>
+<table>
+<thead>
+<tr>
+<th>Person</th>
+<th>Daily responsibility</th>
+<th>Main area used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anika, operations manager</td>
+<td>Review workload, exceptions, and business activity.</td>
+<td>Dashboards and reports</td>
+</tr>
+<tr>
+<td>Ravi, warehouse supervisor</td>
+<td>Receive goods, check stock, organize picking, and confirm supply.</td>
+<td>Pallet</td>
+</tr>
+<tr>
+<td>Meera, dispatcher</td>
+<td>Prepare delivery jobs, assign resources, and follow progress.</td>
+<td>Fleet-Ops</td>
+</tr>
+<tr>
+<td>Arun, driver</td>
+<td>Carry out assigned deliveries and provide the required updates and evidence through the configured driver process.</td>
+<td>Fleet-Ops delivery process</td>
+</tr>
+<tr>
+<td>Priya, store operator</td>
+<td>Maintain products, take shop orders, and organize preparation.</td>
+<td>Storefront</td>
+</tr>
+<tr>
+<td>Daniel, finance officer</td>
+<td>Review invoices, record confirmed payments, and follow up unpaid amounts.</td>
+<td>Ledger</td>
+</tr>
+</tbody>
+</table>
+<h3>Before daily work begins</h3>
+<ol>
+<li>The administrator creates the organization and individual staff accounts, then assigns suitable access.</li>
+<li>The team adds customers, addresses, suppliers, drivers, vehicles, and warehouses.</li>
+<li>Ravi sets up warehouse products and opening stock or supplier receipts. Priya sets up the store's products and stock settings separately.</li>
+<li>Meera configures delivery types, required stages, service coverage, and relevant charges. Daniel reviews billing settings.</li>
+<li>The administrator configures the services Northstar needs, such as maps, messaging, payments, and driver/customer access.</li>
+</ol>
+<h3>A typical working day</h3>
+<p><strong>Morning:</strong> receive supplier goods, review customer requests, check vehicles, and assign work.</p>
+<p><strong>During the day:</strong> pick products, confirm warehouse supply, prepare store orders, carry out deliveries, and handle queries.</p>
+<p><strong>End of day:</strong> review incomplete work, stock differences, maintenance needs, invoices, and payments.</p>
+<p>The following scenarios show how those activities work in practice.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>03 / 13</span></div></section><section class="page " id="page-4"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>3. Scenario: Receive Goods from a Supplier</h2>
+<p><strong>Business need:</strong> Northstar has ordered 100 rice packs. The supplier delivers 60 first and the remaining 40 later.</p>
+<p><strong>People and module:</strong> Ravi and the receiving team use <strong>Pallet</strong>.</p>
+<h3>Step by step</h3>
+<ol>
+<li><strong>Find the supplier and product.</strong> Ravi selects the supplier and the rice product, creating the records first if needed.</li>
+<li><strong>Record the purchase order.</strong> He enters 100 packs and selects the Bengaluru receiving warehouse.</li>
+<li><strong>Check the physical delivery.</strong> The team counts the packs that actually arrive.</li>
+<li><strong>Record the first receipt.</strong> Ravi opens the purchase order, selects <strong>Receive Goods</strong>, and enters 60 packs. He adds the applicable storage location, batch, or expiry details.</li>
+<li><strong>Confirm the receipt.</strong> Pallet increases stock by 60 and records the stock movement. Ordering 100 did not make 100 appear as received stock.</li>
+<li><strong>Receive the balance later.</strong> When the other 40 arrive, Ravi records a further receipt against the order.</li>
+<li><strong>Review the position.</strong> He checks received quantities and the updated warehouse stock.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Received in this step</th>
+<th>Warehouse stock in this example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purchase order entered</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>First delivery received</td>
+<td>60</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Remaining delivery received</td>
+<td>40</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p>The example assumes no other stock movements and uses one rice pack as one stock unit.</p>
+<h3>What the business gains</h3>
+<ul>
+<li>Staff can distinguish goods ordered from goods actually received.</li>
+<li>Partial deliveries can be recorded without pretending the whole order arrived.</li>
+<li>The team can find where goods were stored and review the recorded batch or expiry information.</li>
+<li>Stock movement history gives staff a starting point when investigating a quantity difference.</li>
+</ul>
+<p><strong>Handoff to finance:</strong> this receipt does not automatically create the supplier's accounting entries in Ledger. Finance handles that separate requirement through its agreed process.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>04 / 13</span></div></section><section class="page " id="page-5"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>4. Scenario: Supply Products to a Wholesale Customer</h2>
+<p><strong>Business need:</strong> FreshMart requests twelve rice packs from the Bengaluru warehouse.</p>
+<p><strong>People and module:</strong> Ravi and the picking team use <strong>Pallet</strong>. Meera handles the separate delivery job.</p>
+<h3>Step by step</h3>
+<ol>
+<li><strong>Create the warehouse request.</strong> Ravi creates a Pallet sales order for FreshMart, selects Bengaluru, and adds twelve packs.</li>
+<li><strong>Check availability.</strong> He reviews physical stock, existing holds, and available quantity.</li>
+<li><strong>Prepare picking work if needed.</strong> The team can create a pick list linked to the sales order. For a group of orders, Ravi can attach lists to a picking wave and release it to allocate available stock.</li>
+<li><strong>Collect the goods.</strong> The picker follows the picking screen and confirms the required product, bin, or lot where applicable. A shortage can be recorded if fewer packs are found.</li>
+<li><strong>Finish the picking record.</strong> The picker completes the required lines and the pick list.</li>
+<li><strong>Confirm supply.</strong> Ravi uses <strong>Fulfill Order</strong>, selects the relevant stock, and confirms twelve packs supplied. Pallet deducts the confirmed quantity and records the movement.</li>
+<li><strong>Arrange transport separately.</strong> Ravi gives Meera the customer, delivery address, quantity, and reference. Meera creates the Fleet-Ops delivery job.</li>
+</ol>
+<h3>Understanding the stock figures</h3>
+<table>
+<thead>
+<tr>
+<th>Position</th>
+<th>On hand</th>
+<th>Held for this order</th>
+<th>Available</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before a hold</td>
+<td>100</td>
+<td>0</td>
+<td>100</td>
+</tr>
+<tr>
+<td>After reserving twelve packs</td>
+<td>100</td>
+<td>12</td>
+<td>88</td>
+</tr>
+<tr>
+<td>After correctly fulfilling those twelve reserved packs</td>
+<td>88</td>
+<td>0</td>
+<td>88</td>
+</tr>
+</tbody>
+</table>
+<p>This assumes no other holds or movements. A hold changes availability; fulfillment records the stock leaving supply.</p>
+<h3>What the business gains</h3>
+<p>Staff can see stock already promised to customers, assign picking work, record shortages, and confirm actual quantities supplied. Picking completion and fulfillment are separate actions: completing a pick list alone does not deduct the sales-order stock.</p>
+<p><strong>Current handoff:</strong> Pallet does not automatically create the delivery job or customer goods invoice. Dispatch and finance complete those separate steps.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>05 / 13</span></div></section><section class="page " id="page-6"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>5. Scenario: Deliver Goods to the Customer</h2>
+<p><strong>Business need:</strong> FreshMart needs its twelve packs delivered, and Meera needs a clear record of the driver's work.</p>
+<p><strong>People and module:</strong> Meera and Arun use the <strong>Fleet-Ops</strong> delivery process.</p>
+<h3>Step by step</h3>
+<ol>
+<li><strong>Create the delivery job.</strong> Meera selects FreshMart, the Bengaluru pickup, the receiving address, the goods, and any special instructions.</li>
+<li><strong>Choose timing and requirements.</strong> She records the schedule and uses the order type with the required activity stages and completion evidence.</li>
+<li><strong>Assign the work.</strong> She selects Arun and an available van. For several jobs, she can review allocations and routes in the planning workbench before committing the plan.</li>
+<li><strong>Dispatch the job.</strong> The assignment is released through the configured process. Delivery to a driver's device needs the relevant driver channel and communication setup.</li>
+<li><strong>Record collection and progress.</strong> Arun, or an authorized operator, records the applicable stages as the work is carried out.</li>
+<li><strong>Follow the delivery.</strong> Meera reviews the order history. Location updates are available when a working location source and live services supply them.</li>
+<li><strong>Record completion evidence.</strong> The configured flow can require supported photos, signatures, or scans.</li>
+<li><strong>Complete and review.</strong> The final activity and evidence remain associated with the delivery. Staff can review what happened if FreshMart asks about it later.</li>
+</ol>
+<h3>When the day changes</h3>
+<p>If Arun becomes unavailable before dispatch, Meera changes the assignment. If FreshMart cannot receive the goods, staff use the allowed rescheduling, cancellation, or activity process. The application's settings determine the permitted stages.</p>
+<h3>What the business gains</h3>
+<p>There is one delivery record showing the request, responsible driver, progress, and completion evidence. The service team can use that record when answering a customer instead of reconstructing the job from phone calls.</p>
+<p><strong>Practical limit:</strong> driver records alone do not provide live tracking. Local checks have recorded live-update and map-setting errors; those services need attention before demonstrating a complete live-tracking journey. The mobile driver app is a separate project from this checkout.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>06 / 13</span></div></section><section class="page " id="page-7"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>6. Scenario: Take a Shop or Telephone Order</h2>
+<p><strong>Business need:</strong> Sunrise Offices phones Northstar to buy pantry supplies for delivery.</p>
+<p><strong>People and modules:</strong> Priya uses <strong>Storefront</strong>; Meera coordinates the related <strong>Fleet-Ops</strong> work.</p>
+<h3>Step by step</h3>
+<ol>
+<li><strong>Maintain the product list.</strong> Priya keeps shop products, prices, categories, variants, and stock settings up to date.</li>
+<li><strong>Select the customer and products.</strong> She creates a console order for Sunrise and adds the requested quantities.</li>
+<li><strong>Choose pickup or delivery.</strong> For delivery, she selects the address and obtains an applicable configured delivery quote.</li>
+<li><strong>Check the total.</strong> Storefront calculates supported totals and evaluates eligible promotions. Priya reviews them before placing the order.</li>
+<li><strong>Place the order.</strong> Console entry uses the implemented cash-style checkout process and records the selected paid or unpaid state. Recording a paid state is not itself a bank transfer.</li>
+<li><strong>Prepare the goods.</strong> Staff accept the order and use the preparation and ready stages.</li>
+<li><strong>Coordinate the delivery.</strong> The captured Storefront order creates related Fleet-Ops order records. Dispatch follows the store's settings; automatic dispatch applies only when configured.</li>
+<li><strong>Finish the handover.</strong> The team completes the relevant delivery or customer-pickup stages.</li>
+</ol>
+<h3>Other store features Northstar can use</h3>
+<p>Priya can maintain promotional codes, customer segments, campaigns, and redemption records. A business operating several stores can manage a store network. Campaign delivery and customer-facing shopping channels require suitable setup.</p>
+<h3>What the business gains</h3>
+<p>Staff use the shop's product and pricing information when taking a telephone order. The Storefront-to-delivery connection reduces the need to type the delivery request again.</p>
+<p><strong>Stock boundary:</strong> Storefront has its own inventory process. It does not automatically reserve or deduct Pallet stock in this installation. Northstar must agree which system controls shop availability and carry out any required warehouse update separately.</p>
+<p><strong>Customer channel:</strong> the separately maintained shopping app is not included as an app project in this checkout. An installed Storefront module does not mean a branded customer app has already been published.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>07 / 13</span></div></section><section class="page " id="page-8"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>7. Scenario: Move Stock and Check a Difference</h2>
+<p><strong>Business need:</strong> Mysuru needs twenty rice packs, and the Bengaluru team later finds a one-pack difference during a count.</p>
+<p><strong>People and module:</strong> Ravi and both warehouse teams use <strong>Pallet</strong>.</p>
+<h3>A. Move stock between warehouses</h3>
+<ol>
+<li>Ravi creates a stock transfer for twenty packs from Bengaluru to Mysuru.</li>
+<li>An authorized user approves the transfer through the permitted process.</li>
+<li>The Bengaluru team ships it. Pallet deducts the shipped quantity from the source warehouse.</li>
+<li>Staff arrange and carry out the physical transport. Any Fleet-Ops delivery is managed separately.</li>
+<li>The Mysuru team receives the transfer. Pallet increases destination stock for the receipt.</li>
+<li>Ravi reviews the transfer and movement history.</li>
+</ol>
+<h3>B. Check the remaining stock</h3>
+<ol>
+<li>Ravi creates and starts a cycle count for the selected stock.</li>
+<li>Staff count the physical packs and record what they find. The normal blind-count view hides the expected balance.</li>
+<li>The team completes the count. An authorized reviewer checks the difference; any supervisor reveal of expected quantities is recorded.</li>
+<li>The reviewer approves the count. The supported quantity adjustment and its operational history are recorded.</li>
+</ol>
+<h3>Following the earlier warehouse example</h3>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Bengaluru</th>
+<th>Mysuru</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>After receiving 100 and fulfilling 12</td>
+<td>88</td>
+<td>0</td>
+</tr>
+<tr>
+<td>After shipping twenty to Mysuru</td>
+<td>68</td>
+<td>0; twenty are still in transfer</td>
+</tr>
+<tr>
+<td>After Mysuru receives twenty</td>
+<td>68</td>
+<td>20</td>
+</tr>
+<tr>
+<td>After approving a count that finds 67 in Bengaluru</td>
+<td>67</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<h3>What the business gains</h3>
+<p>Each location has a clearer stock position. Staff can distinguish shipment from receipt, and a count correction leaves a record instead of silently replacing a spreadsheet number. The figures assume no other movements and do not include the separate shop-order example.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>08 / 13</span></div></section><section class="page " id="page-9"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>8. Scenario: Deal with a Vehicle Problem</h2>
+<p><strong>Business need:</strong> a morning inspection finds a problem with one of Northstar's vans.</p>
+<p><strong>People and module:</strong> the driver, supervisor, and maintenance team use <strong>Fleet-Ops</strong>.</p>
+<h3>Step by step</h3>
+<ol>
+<li><strong>Prepare the checklist.</strong> The supervisor creates an inspection form for the checks Northstar requires.</li>
+<li><strong>Record the inspection.</strong> Staff enter the inspection answers and applicable evidence for the van.</li>
+<li><strong>Review the failed item.</strong> The supervisor examines the submission and uses the available action to create an issue or repair work order.</li>
+<li><strong>Assign the repair.</strong> The responsible person or service vendor receives the work through the supported work-order process.</li>
+<li><strong>Adjust delivery assignments.</strong> Meera reviews availability and assigns affected work to another resource where appropriate.</li>
+<li><strong>Record the repair.</strong> The team records maintenance activity, relevant parts and costs, and the completed work.</li>
+<li><strong>Review future servicing.</strong> The supervisor uses the supported calendar, distance, or engine-hour schedules and reminders.</li>
+</ol>
+<h3>Related operating records</h3>
+<p>Northstar can maintain vehicle and trailer records, equipment associations, fuel reports, and service vendors. Supported fuel or vehicle-data connections can supply additional transactions, readings, and positions after setup.</p>
+<p>The business can review a van's maintenance history when deciding whether to repair it again or take it out of service. The application records the information; managers make that decision.</p>
+<h3>What the business gains</h3>
+<ul>
+<li>Inspection findings become recorded work that a supervisor can follow up.</li>
+<li>Vehicle upkeep is easier to review across the fleet.</li>
+<li>Repair and operating records are less dependent on individual staff remembering past events.</li>
+<li>Planned maintenance can help the team organize servicing around delivery commitments.</li>
+</ul>
+<p><strong>Operating responsibility:</strong> a failed inspection does not imply automatic dispatch blocking or automatic replacement-vehicle assignment. Staff review the problem and make the necessary changes. Connected devices and outside service providers must also be configured before their data appears.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>09 / 13</span></div></section><section class="page " id="page-10"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>9. Scenario: Bill a Customer and Handle a Query</h2>
+<h3>A. Review an invoice and record payment</h3>
+<p><strong>Business need:</strong> Northstar needs to bill FreshMart for a priced delivery service.</p>
+<p><strong>Person and module:</strong> Daniel uses <strong>Ledger</strong>.</p>
+<ol>
+<li>Daniel checks for the draft invoice created by the implemented delivery-pricing connection. If the relevant pricing record is absent, he must not assume an invoice was generated. Ledger also supports direct invoice creation.</li>
+<li>He reviews the customer, amount, due date, and invoice details.</li>
+<li>He sends the invoice using the configured process.</li>
+<li>FreshMart pays through a configured supported method, or Daniel verifies a payment received outside the application.</li>
+<li>The team records or confirms the payment through the supported process, updating the remaining invoice balance.</li>
+<li>Daniel reviews unpaid and overdue invoices and uses supported refund actions when needed.</li>
+</ol>
+<p><strong>Benefit:</strong> finance has a clearer record of what is billed, paid, or still outstanding. Storefront also has an implemented connection for recording qualifying sales in Ledger, but a sales entry alone is not proof that funds reached a bank account.</p>
+<h3>B. Give the customer a place to find information</h3>
+<p><strong>Business need:</strong> FreshMart wants to review its delivery, find an invoice, and ask a question.</p>
+<p><strong>Customer area:</strong> <strong>Customer Portal</strong>, using a correctly linked customer account.</p>
+<ol>
+<li>FreshMart's contact signs into the separate customer workspace.</li>
+<li>They review their permitted delivery orders and linked invoice information.</li>
+<li>They use available documents and saved addresses, or submit a new delivery request through the supported process.</li>
+<li>They open a support issue and add comments when something needs attention.</li>
+<li>The service team reviews the query and related information.</li>
+</ol>
+<p><strong>Benefit:</strong> customers can handle routine lookups and requests without asking staff to re-enter everything. Customer lookup issues were recorded in local checks; a correctly configured customer login journey still needs validation.</p>
+<p><strong>Warehouse boundary:</strong> Pallet receipts and fulfillment do not automatically create goods invoices or inventory accounting in Ledger. Finance handles those separately.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>10 / 13</span></div></section><section class="page " id="page-11"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>10. Scenario: Review the Day and Control Access</h2>
+<p><strong>Business need:</strong> Anika wants to know what still needs attention before the team leaves.</p>
+<h3>Step by step</h3>
+<ol>
+<li><strong>Review delivery work.</strong> She examines orders, assignments, progress, and jobs that remain incomplete.</li>
+<li><strong>Review warehouse work.</strong> Ravi checks receipts, outstanding fulfillment, reservations, transfers, low stock, and expiring or expired stock.</li>
+<li><strong>Review store activity.</strong> Priya checks store orders, sales trends, products, and attention items.</li>
+<li><strong>Review finance.</strong> Daniel checks invoices, remaining balances, payments, and the available financial reports.</li>
+<li><strong>Investigate exceptions.</strong> Staff inspect the relevant activity, stock movements, documents, or supported discussions.</li>
+<li><strong>Decide the next action.</strong> The team arranges follow-up deliveries, purchasing, count reviews, customer contact, or repair work. The manager makes these decisions; reviewing a dashboard does not automatically carry them out.</li>
+</ol>
+<h3>Keep the right people in control</h3>
+<p>The administrator uses IAM to assign access by responsibility. For example, dispatchers manage deliveries, warehouse operators manage stock, and finance staff manage billing. A reviewer can receive Pallet read-only access.</p>
+<p>Pallet enforces action permissions even where a restricted button remains visible. Staff accounts and permissions help the business control who is allowed to change records.</p>
+<h3>Other implemented tools</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>A practical, bounded use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reports and exports</td>
+<td>Prepare supported operational information for management review.</td>
+</tr>
+<tr>
+<td>Comments, chat, files, and notifications</td>
+<td>Keep supported discussions and evidence with the work; message delivery needs configured services.</td>
+</tr>
+<tr>
+<td>AI pilot</td>
+<td>With a provider configured, ask supported questions or review a supported delivery-order draft before applying it. It does not run every module automatically.</td>
+</tr>
+<tr>
+<td>Developers area</td>
+<td>Manage access and event connections for other software. A particular business integration must actually be configured or built.</td>
+</tr>
+<tr>
+<td>Extensions area</td>
+<td>Review and manage compatible additions, subject to external access and compatibility.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Business benefit:</strong> managers can review several parts of the operation in one wider workspace and give follow-up work to the responsible team.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>11 / 13</span></div></section><section class="page " id="page-12"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>11. How the Work Connects and Why It Helps</h2>
+<h3>The connections that matter in daily work</h3>
+<table>
+<thead>
+<tr>
+<th>Activity</th>
+<th>What already happens</th>
+<th>What staff still handle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Receive warehouse goods</td>
+<td>Pallet increases stock for confirmed receipts and records movements.</td>
+<td>Physical checks and separate supplier accounting.</td>
+</tr>
+<tr>
+<td>Fulfill a warehouse sales order</td>
+<td>Pallet deducts confirmed stock and records supply.</td>
+<td>Separate delivery creation and goods billing.</td>
+</tr>
+<tr>
+<td>Capture a Storefront order</td>
+<td>Storefront uses its own stock process and creates related Fleet-Ops order records.</td>
+<td>Preparation and dispatch according to settings; any separate Pallet update.</td>
+</tr>
+<tr>
+<td>Price a qualifying delivery</td>
+<td>The implemented connection can create a Ledger draft invoice.</td>
+<td>Review, sending, payment confirmation, and exception follow-up.</td>
+</tr>
+<tr>
+<td>Record a qualifying store sale</td>
+<td>Ledger can create a sales entry using the recorded order total.</td>
+<td>Confirm actual payment and review exceptions.</td>
+</tr>
+<tr>
+<td>Give a linked customer portal access</td>
+<td>The customer can access permitted order, billing, document, and support functions.</td>
+<td>Account setup and a validated customer journey.</td>
+</tr>
+</tbody>
+</table>
+<h3>Business benefits in simple terms</h3>
+<table>
+<thead>
+<tr>
+<th>Daily difficulty</th>
+<th>How Fleetbase can help</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retyping customer and delivery information</td>
+<td>Reuse shared records and the implemented Storefront-to-delivery connection.</td>
+</tr>
+<tr>
+<td>Asking several people for an update</td>
+<td>Review order progress, assigned people, and available supporting records.</td>
+</tr>
+<tr>
+<td>Promising stock already set aside</td>
+<td>Separate on-hand, held, and available quantities.</td>
+</tr>
+<tr>
+<td>Losing the reason for a stock difference</td>
+<td>Review receipts, fulfillment, transfers, counts, and movement history.</td>
+</tr>
+<tr>
+<td>Searching for delivery evidence</td>
+<td>Find the proof associated with the delivery process.</td>
+</tr>
+<tr>
+<td>Forgetting repairs or unpaid invoices</td>
+<td>Review maintenance work and outstanding billing in their respective modules.</td>
+</tr>
+<tr>
+<td>Unclear responsibility</td>
+<td>Assign work and control actions through staff roles and permissions.</td>
+</tr>
+</tbody>
+</table>
+<p>These are practical benefits the implementation can support. Actual time or cost savings depend on staff adoption, accurate records, configured services, and how Northstar handles the remaining manual steps. No measured savings are claimed.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>12 / 13</span></div></section><section class="page " id="page-13"><div class="running-head"><span>FLEETBASE</span><span>BUSINESS OVERVIEW &amp; WORKFLOWS</span></div><main class="content"><h2>12. What to Explain Clearly to the Client</h2>
+<h3>A straightforward way to present the application</h3>
+<p>“Fleetbase helps our teams organize stock, store orders, deliveries, and billing in one shared platform. The warehouse records the goods we have and supply. Dispatch records the delivery work. Finance records what customers owe and what has been paid. Staff can follow the work and review exceptions using the relevant module.”</p>
+<h3>Demonstration order</h3>
+<ol>
+<li>Introduce Northstar and the staff responsibilities.</li>
+<li>Show a supplier receipt and the resulting stock balance.</li>
+<li>Explain a customer warehouse order, picking, and fulfillment.</li>
+<li>Show the separate delivery job, driver assignment, and progress record.</li>
+<li>Explain how a Storefront order creates related delivery work.</li>
+<li>Show invoice review, payment recording, and management follow-up.</li>
+</ol>
+<p>Use this as a presentation sequence. It is not a claim that all six activities happen automatically from one action.</p>
+<h3>Important boundaries of the current application</h3>
+<ul>
+<li><strong>Pallet and Storefront stock are separate.</strong> Product-link and stock tools exist, but the current store checkout does not automatically use Pallet stock.</li>
+<li><strong>Pallet handoffs remain manual.</strong> Warehouse fulfillment does not automatically create delivery jobs, goods invoices, or inventory accounting entries.</li>
+<li><strong>External services need setup.</strong> Live positions, maps, routing, message delivery, online payment collection, and driver/customer channels need suitable configuration and validation.</li>
+<li><strong>Some local service issues exist.</strong> Earlier read-only checks recorded problems with live updates, map settings, and customer lookup. Feature implementation does not mean those full journeys are ready for a live demonstration.</li>
+<li><strong>Mobile apps are separate projects.</strong> This checkout does not establish that a branded driver, shopping, or passenger app has been built, published, or tested on devices.</li>
+<li><strong>AI has a limited supported scope.</strong> The implemented pilot does not establish autonomous operation across the whole business.</li>
+</ul>
+<h3>Basis of this guide</h3>
+<p>The guide is grounded in the repository review, installed module source, key business actions, module connections, permissions, and available validation evidence. Important warehouse, store-checkout, and billing behavior was rechecked for this edition. No fictional business data was inserted and no business transactions were performed to create the guide.</p>
+<p>It describes implemented capabilities and practical usage; it does not include roadmap promises. Detailed source references are available in the companion Repository Review Notes.</p></main><div class="footer"><span>Repository-based assessment · 15 December 2026</span><span>13 / 13</span></div></section></body></html>

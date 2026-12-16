@@ -9,6 +9,7 @@ use Fleetbase\FleetOps\Models\Place;
 use Fleetbase\FleetOps\Models\Proof;
 use Fleetbase\FleetOps\Models\TrackingNumber;
 use Fleetbase\FleetOps\Models\Manifest;
+use Fleetbase\FleetOps\Models\Vehicle;
 use Fleetbase\LaravelMysqlSpatial\Types\Point;
 use Fleetbase\Models\ApiCredential;
 use Fleetbase\Models\Company;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class NavigatorIntegrationTest extends TestCase
@@ -128,8 +130,12 @@ class NavigatorIntegrationTest extends TestCase
             $this->postJson('/v1/orders/' . $denied->public_id . '/capture-photo', ['photos' => ['bad']])->assertNotFound();
         }
         $this->getJson('/v1/drivers/' . $other->public_id)->assertNotFound();
-        $this->getJson('/v1/drivers')->assertOk()->assertDontSee($other->public_id);
-        $this->getJson('/v1/payloads/' . $theirs->payload->public_id)->assertNotFound();
+        $this->getJson('/v1/drivers/' . $driver->public_id)->assertOk();
+        // Upstream now reserves whole driver lists and raw payload endpoints
+        // for organization credentials. Navigator reads its own driver and the
+        // assigned order's nested payload, both asserted above.
+        $this->getJson('/v1/drivers')->assertForbidden();
+        $this->getJson('/v1/payloads/' . $theirs->payload->public_id)->assertForbidden();
         $this->putJson('/v1/orders/' . $mine->public_id, ['driver' => $other->public_id])->assertForbidden();
         $this->deleteJson('/v1/orders/' . $mine->public_id)->assertForbidden();
         $this->assertSame('dispatched', $theirs->fresh()->status);
@@ -153,6 +159,61 @@ class NavigatorIntegrationTest extends TestCase
         }
         $this->getJson('/v1/orders/' . $order->public_id . '/proofs')->assertOk()
             ->assertSee($photo->json('id'))->assertSee($signature->json('id'));
+    }
+
+    public function test_driver_location_is_persisted_without_allowing_updates_to_another_driver(): void
+    {
+        [$company, , $driver, $token] = $this->driver();
+        [, , $other] = $this->driver($company);
+        [, , $foreign] = $this->driver();
+        // A known address avoids a third-party reverse geocoding request.
+        $driver->forceFill(['city' => 'Chennai', 'country' => 'IN'])->saveQuietly();
+        $before = $driver->positions()->count();
+        $coordinates = ['latitude' => 13.101, 'longitude' => 80.291, 'heading' => 95, 'speed' => 12];
+
+        $this->withToken($token)->postJson('/v1/drivers/' . $driver->public_id . '/track', $coordinates)->assertOk();
+        $driver = $driver->fresh();
+        $this->assertEqualsWithDelta(13.101, $driver->location->getLat(), 0.00001);
+        $this->assertEqualsWithDelta(80.291, $driver->location->getLng(), 0.00001);
+        $this->assertSame($before + 1, $driver->positions()->count());
+        $position = $driver->positions()->latest('created_at')->firstOrFail();
+        $this->assertSame($company->uuid, $position->company_uuid);
+        $this->assertEqualsWithDelta(13.101, $position->coordinates->getLat(), 0.00001);
+
+        foreach ([$other, $foreign] as $denied) {
+            $this->postJson('/v1/drivers/' . $denied->public_id . '/track', $coordinates)->assertNotFound();
+            $this->assertEqualsWithDelta(13.08, $denied->fresh()->location->getLat(), 0.00001);
+            $this->assertSame(0, $denied->positions()->count());
+        }
+    }
+
+    public function test_console_dispatcher_cannot_assign_another_companys_driver_or_vehicle(): void
+    {
+        [$company, $user, $driver] = $this->driver();
+        [, , $ownDriver] = $this->driver($company);
+        [$foreignCompany, , $foreignDriver] = $this->driver();
+        $order = $this->order($company, $driver);
+        $vehicle = new Vehicle();
+        $vehicle->forceFill([
+            'uuid' => (string) Str::uuid(), 'public_id' => 'vehicle_' . Str::random(16),
+            'company_uuid' => $foreignCompany->uuid, 'name' => 'Foreign test vehicle',
+            'location' => new Point(13.08, 80.27), 'online' => false,
+        ])->saveQuietly();
+        $user->forceFill(['type' => 'user'])->saveQuietly();
+        $membership = CompanyUser::where('company_uuid', $company->uuid)->where('user_uuid', $user->uuid)->firstOrFail();
+        $membership->assignPolicy('AdministratorAccess');
+        $user->setRelation('companyUser', $membership);
+        Sanctum::actingAs($user, ['*']);
+        $this->withSession(['company' => $company->uuid, 'user' => $user->uuid]);
+
+        $path = '/int/v1/orders/' . $order->uuid;
+        foreach (['driver_assigned_uuid' => $foreignDriver->uuid, 'vehicle_assigned_uuid' => $vehicle->uuid] as $key => $value) {
+            $this->putJson($path, ['order' => [$key => $value]])->assertStatus(400)->assertJsonStructure(['errors' => [$key]]);
+        }
+        $this->assertSame($driver->uuid, $order->fresh()->driver_assigned_uuid);
+        $this->assertNull($order->fresh()->vehicle_assigned_uuid);
+        $this->putJson($path, ['order' => ['driver_assigned_uuid' => $ownDriver->uuid]])->assertSuccessful();
+        $this->assertSame($ownDriver->uuid, $order->fresh()->driver_assigned_uuid);
     }
 
     public function test_assignment_scope_does_not_leak_between_requests_or_limit_api_operators(): void

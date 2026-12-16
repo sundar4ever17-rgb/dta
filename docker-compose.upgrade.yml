@@ -1,0 +1,165 @@
+# Isolated upgrade preview. Always use an explicit project name and this file.
+x-api: &api
+  image: ${UPGRADE_API_IMAGE:-fleetbase-api:storefront-app}
+  env_file:
+    - ${UPGRADE_RUNTIME_ENV:?Set UPGRADE_RUNTIME_ENV}
+  restart: unless-stopped
+  volumes:
+    - type: bind
+      source: ${UPGRADE_RUNTIME_ENV}
+      target: /fleetbase/api/.env
+      read_only: true
+    - upgrade-storage:/fleetbase/api/storage/app
+    - type: bind
+      source: ./api/tests
+      target: /fleetbase/api/tests
+      read_only: true
+  depends_on:
+    database:
+      condition: service_healthy
+    cache:
+      condition: service_healthy
+
+services:
+  database:
+    image: mysql:8.0-oracle
+    command: ["mysqld", "--skip-log-bin"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${UPGRADE_DB_PASSWORD:?Set UPGRADE_DB_PASSWORD}
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: fleetbase
+    volumes:
+      - upgrade-database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - upgrade-cache:/data
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:18025:8025"
+    restart: unless-stopped
+    networks: [default, preview]
+  socket:
+    image: fleetbase/fleetbase-socket:latest
+    ports:
+      - "127.0.0.1:13800:8000"
+    environment:
+      SOCKETCLUSTER_AUTH_ENABLED: "false"
+      SOCKETCLUSTER_AUTHORIZE_URL: http://application:8000/int/v1/socket/authorize
+    restart: unless-stopped
+    networks: [default, preview]
+  application:
+    <<: *api
+    command: ["php", "artisan", "octane:frankenphp", "--max-requests=1000", "--port=8000", "--host=0.0.0.0"]
+  queue:
+    <<: *api
+    command: ["php", "artisan", "queue:work", "--sleep=2", "--tries=1"]
+    healthcheck:
+      test: ["CMD", "php", "artisan", "queue:status"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+  scheduler:
+    <<: *api
+    command: ["go-crond", "--verbose", "root:./crontab"]
+    healthcheck:
+      test: ["CMD-SHELL", "php artisan schedule:list --no-ansi > /dev/null"]
+      interval: 60s
+      timeout: 20s
+      retries: 5
+  httpd:
+    image: fleetbase-httpd
+    ports:
+      - "127.0.0.1:18000:80"
+    depends_on:
+      - application
+    restart: unless-stopped
+    networks: [default, preview]
+  console:
+    image: ${UPGRADE_CONSOLE_IMAGE:-fleetbase-console:pallet}
+    ports:
+      - "127.0.0.1:14200:4200"
+    volumes:
+      - type: bind
+        source: ${UPGRADE_CONSOLE_CONFIG:?Set UPGRADE_CONSOLE_CONFIG}
+        target: /usr/share/nginx/html/fleetbase.config.json
+        read_only: true
+    restart: unless-stopped
+    networks: [default, preview]
+  navigator:
+    image: ${UPGRADE_NAVIGATOR_IMAGE:-fleetbase-navigator:3.0.0}
+    env_file:
+      - ${UPGRADE_NAVIGATOR_ENV:?Set UPGRADE_NAVIGATOR_ENV}
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      - httpd
+      - socket
+    restart: unless-stopped
+    networks: [default, preview]
+  storefront-app:
+    image: ${UPGRADE_STOREFRONT_IMAGE:-fleetbase-storefront-app:0.1.6}
+    env_file:
+      - ${UPGRADE_STOREFRONT_ENV:?Set UPGRADE_STOREFRONT_ENV}
+    ports:
+      - "127.0.0.1:18085:8082"
+    depends_on:
+      - httpd
+      - socket
+    restart: unless-stopped
+    networks: [default, preview]
+  qa:
+    image: ${UPGRADE_TEST_IMAGE:-fleetbase-api:storefront-app}
+    profiles: ["test"]
+    env_file:
+      - ${UPGRADE_RUNTIME_ENV}
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      CACHE_DRIVER: array
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      LOG_LEVEL: critical
+    entrypoint: ["php"]
+    command: ["/qa/phpunit.phar", "--bootstrap", "/qa/bootstrap.php", "--no-progress", "--do-not-cache-result"]
+    volumes:
+      - type: bind
+        source: ${UPGRADE_RUNTIME_ENV}
+        target: /fleetbase/api/.env
+        read_only: true
+      - ./api/tests:/fleetbase/api/tests:ro
+      - ./api/phpunit.xml:/fleetbase/api/phpunit.xml:ro
+      - ./tests/navigator/bootstrap.php:/qa/bootstrap.php:ro
+      - ${UPGRADE_PHPUNIT_PHAR:?Set UPGRADE_PHPUNIT_PHAR}:/qa/phpunit.phar:ro
+      - ${UPGRADE_ARTIFACTS:?Set UPGRADE_ARTIFACTS}:/artifacts
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+volumes:
+  upgrade-database:
+  upgrade-cache:
+  upgrade-storage:
+
+networks:
+  default:
+    internal: true
+  preview:
+    driver: bridge

@@ -1,0 +1,12 @@
+# A release-matched PHP 8.4 runtime; image tags are isolated from the working stack.
+ARG FLEETBASE_API_BASE=fleetbase/fleetbase-api@sha256:6299793b7f4a7cf53d8c69b4b73a7e6bbe6202b49ff716c219c10cfcf726f10d
+FROM ${FLEETBASE_API_BASE} AS runtime
+WORKDIR /fleetbase/api
+COPY --chown=www-data:www-data api/ ./
+RUN rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php bootstrap/cache/packages.php bootstrap/cache/services.php \
+    && composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader \
+    && APP_ENV=testing APP_DEBUG=false php artisan package:discover --ansi
+
+FROM runtime AS test
+RUN composer install --no-scripts --no-interaction --prefer-dist --optimize-autoloader \
+    && APP_ENV=testing APP_DEBUG=false php artisan package:discover --ansi

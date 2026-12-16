@@ -7,11 +7,12 @@ use Fleetbase\FleetOps\Models\Order;
 use Fleetbase\FleetOps\Models\Proof;
 use Fleetbase\Http\Middleware\AuthenticateOnceWithBasicAuth;
 use Fleetbase\Support\PlatformApi;
+use Fleetbase\Support\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\PersonalAccessToken;
 
-/** Compatibility for the official Navigator client on core-api 2.0.5. */
+/** Application delivery ownership/POD guards layered over Core authentication. */
 class AuthenticateNavigatorRequests extends AuthenticateOnceWithBasicAuth
 {
     public const BOOTSTRAP_PATHS = [
@@ -33,6 +34,10 @@ class AuthenticateNavigatorRequests extends AuthenticateOnceWithBasicAuth
                 return response()->json(['error' => 'Invalid Navigator sign-in credential.'], 401);
             }
             $request->session()->forget(['company', 'user', 'driver', 'is_driver', 'is_admin', 'api_credential']);
+            // Core 2.0.10's personal-token gate must see the credential actually
+            // presented on this request, even when a session/worker is reused.
+            Auth::markPersonalAccessToken($request, null);
+            PlatformApi::markAuthenticated($request);
             PlatformApi::markUsed();
 
             return true;

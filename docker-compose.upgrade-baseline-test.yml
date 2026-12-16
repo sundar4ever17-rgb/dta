@@ -1,0 +1,8 @@
+services:
+  qa:
+    volumes:
+      - baseline-test-vendor:/fleetbase/api/vendor:ro
+volumes:
+  baseline-test-vendor:
+    external: true
+    name: fleetbase-pallet-test-vendor

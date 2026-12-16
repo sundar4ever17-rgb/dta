@@ -1,0 +1,41 @@
+# Component upgrade execution record
+
+Source checkout: `D:/Fleetbase/fleetbase-upgrade-20261216`, branch `upgrade/official-components-20261216`.
+
+Original checkout: `D:/Fleetbase/fleetbase`, branch `feat/integrate-official-pallet`, preserved with its staged/unstaged/untracked work. Checkpoint commit: `f51800cf9e8d71f078c22176529beabac6d1def3`.
+
+Backups: `D:/Fleetbase/.fleetbase-local/upgrade-20261216`. Private environment/container files and SQL dumps are not tracked in Git.
+
+## Completed safety gates
+
+- Captured 1,043 source-file hashes, original staged index, staged/unstaged binary patches, all existing integration work and a Git bundle.
+- Preserved Pallet/Navigator/Storefront source archives and rollback image tags.
+- Database backup SHA-256: `38538858980f2feea93f0b6658898125a16aa2d96e49cd406769b3635a08bd20`.
+- Uploaded-storage backup SHA-256: `06f087510abfc353f0b718afc200ba71ee3d865d80c239bd7230043157c9d274`.
+- Restored the backup to a new isolated database: fleetbase 183 tables, sandbox 141 tables, Storefront 33 tables.
+- Baseline before component upgrades: **68 tests / 3,421 assertions, no failures/errors**. Report: private `artifacts/baseline-tests.xml`.
+
+## Infrastructure recovery
+
+Pulling the PHP 8.4 official runtime exhausted the system drive containing Docker's data disk. Docker Desktop stopped. The initial free-space check covered the D: workspace but omitted Docker's C: backing disk; this was a preflight mistake.
+
+The user delegated the choice of recovery after being informed that moving Docker storage affects all Docker projects. The selected recovery relocates the existing cold data disk to `D:/DockerData/DockerDesktopWSL/disk/docker_data.vhdx`, verifies its SHA-256, preserves Desktop settings and retains all existing images/containers/volumes. Existing business database backups remain separately preserved. Recovery health checks must finish before more image pulls/builds.
+
+Relocation completed. The cold disk's SHA-256 matched `54ca21f085f60a502db0ad5fa08d5983e9e3fad046d0192970912abfebb719f3`. Docker Desktop WSL uses `CustomWslDistroDir`; `DataFolder` alone was insufficient and initially created a new empty disk at the old C: location. Docker was stopped again, the WSL setting corrected, and the original containers reappeared from the verified D: disk. That empty C: disk is retained, with no original data overwritten. Docker now writes to the D: disk, and C: has approximately 74 GB free. All 1,043 original source hashes and the staged index were rechecked unchanged.
+
+Recovery checks passed: all nine captured original containers retain their IDs, image IDs and mounts; all configured health checks pass. The original API, console `/storefront`, Navigator and Storefront App return HTTP 200. The other running Docker projects also resumed. The isolated preview frontends were recreated with their configured preview network, restoring port 18000 without changing original services. Official runtime `fleetbase/fleetbase-api:v0.9.8` is downloaded at digest `sha256:6299793b7f4a7cf53d8c69b4b73a7e6bbe6202b49ff716c219c10cfcf726f10d`, verified PHP 8.4.27.
+
+## Current component gate
+
+Security foundation passed: PHP 8.4.27, Core API 2.0.10 (`acb70503`), Storefront API 0.5.1 (`1b6c0b07`) and user-approved Fleet-Ops 0.7.8 (`7778a950`). Composer resolved these together because the old APNs constraints and Fleet-Ops advisory prohibit retaining the old versions during a safe resolution. Other requested component pins remain unchanged until their own gates.
+
+- Runtime image: `fleetbase-api:upgrade-core-20261216`; QA image: `fleetbase-api:upgrade-core-test-20261216` (includes matching dev dependencies).
+- Core authentication gate: 2 tests / 4 assertions passed; restricted personal-token access and deleted organization-key refusal covered through the custom Navigator binding.
+- Pallet compatibility gate: 9 tests / 2,291 assertions passed, including permissions, stock receiving, fulfillment and tenant separation.
+- Core migration: `2026_11_27_000000_add_device_details_to_user_devices_table` applied only to the cloned core database.
+- Fleet-Ops migrations: all ten source-diff additions applied only to the cloned core database. Manifest backfill explicitly verified: 0 manifests, 0 added stops, 0 past manifests changed.
+- Full foundation regression: **72 tests / 3,644 assertions passed**. Private reports: `artifacts/foundation-tests.xml` and `foundation-tests.log`.
+- Two initial test failures were resolved: a new vehicle fixture omitted required `online`; the old driver-list/raw-payload assertions conflicted with upstream's intended driver-token restrictions. Own driver, nested order locations and all requested delivery operations still pass. The new dispatch regression verifies foreign driver/vehicle refusal and permits assignment to another driver within the same company.
+- Intermediate audit still reports Registry Bridge/Predis awaiting their planned upgrades and third-party Diactoros/Octane pins to address in the platform dependency gate. No advisory blocking has been disabled.
+
+Next gate: Ledger 0.1.0 -> 0.1.3. Platform, Navigator and final deployment are not yet upgraded at this checkpoint.

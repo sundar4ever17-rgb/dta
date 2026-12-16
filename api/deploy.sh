@@ -16,7 +16,8 @@ php artisan sandbox:migrate --force
 php artisan fleetbase:seed
 
 # Create permissions, policies, and roles
-php artisan fleetbase:create-permissions
+# Keep existing IAM directives and custom grants during upgrades.
+php artisan fleetbase:upgrade-permissions
 
 # Restart queue
 php artisan queue:restart

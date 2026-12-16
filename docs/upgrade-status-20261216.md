@@ -40,7 +40,11 @@ Security foundation passed: PHP 8.4.27, Core API 2.0.10 (`acb70503`), Storefront
 
 Ledger gate passed: 0.1.0 -> 0.1.3 (`c1c79e1a`). The cloned database held three journals and zero duplicate company/number groups. All nine Ledger migrations applied successfully. A real MySQL/HTTP test verifies shared numbers across companies, same-company uniqueness and tenant-scoped console reads. Full regression: **73 tests / 3,678 assertions passed** (`artifacts/ledger-regression-tests.xml`). Runtime/QA images: `fleetbase-api:upgrade-ledger-20261216` and `fleetbase-api:upgrade-ledger-test-20261216`.
 
-Next gate: Registry Bridge 0.2.1 -> 0.5.1. Platform, Navigator and final deployment are not yet upgraded at this checkpoint.
+Registry Bridge gate passed: 0.2.1 -> 0.5.1 (`d50bff2`). Both service-install migrations applied to the cloned database; the runtime engine manifest returns 200. Restricted-member requests for install, update, uninstall, checkout and auto-update return 403; an authorized operator reaches validation without any installation or purchase. Full regression: **75 tests / 3,669 assertions passed** (`artifacts/registry-regression-tests.xml`). Images: `fleetbase-api:upgrade-registry-20261216` / `fleetbase-api:upgrade-registry-test-20261216`.
+
+The additive permission command passed repeatability/preservation tests and added four missing permissions plus five policy grants to the copied database. Row-hash comparisons show zero missing/changed existing records across 1,606 permission rows, 46 policies, 31 roles, 20 directives, 1,630 direct/policy permission bindings, 45 policy assignments and 15 role assignments. The source deploy script now calls this additive command instead of upstream's directive-truncating command. Private proof: `artifacts/iam-preservation-check.json`. External registration, automatic updates and service checkout are disabled in the isolated preview.
+
+Next gate: VROOM 0.1.0 -> 0.1.1, followed by platform/Ember and Navigator. Final deployment is not yet performed.
 
 ## Warehouse workflow source verification
 

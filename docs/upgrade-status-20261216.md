@@ -38,4 +38,10 @@ Security foundation passed: PHP 8.4.27, Core API 2.0.10 (`acb70503`), Storefront
 - Two initial test failures were resolved: a new vehicle fixture omitted required `online`; the old driver-list/raw-payload assertions conflicted with upstream's intended driver-token restrictions. Own driver, nested order locations and all requested delivery operations still pass. The new dispatch regression verifies foreign driver/vehicle refusal and permits assignment to another driver within the same company.
 - Intermediate audit still reports Registry Bridge/Predis awaiting their planned upgrades and third-party Diactoros/Octane pins to address in the platform dependency gate. No advisory blocking has been disabled.
 
-Next gate: Ledger 0.1.0 -> 0.1.3. Platform, Navigator and final deployment are not yet upgraded at this checkpoint.
+Ledger gate passed: 0.1.0 -> 0.1.3 (`c1c79e1a`). The cloned database held three journals and zero duplicate company/number groups. All nine Ledger migrations applied successfully. A real MySQL/HTTP test verifies shared numbers across companies, same-company uniqueness and tenant-scoped console reads. Full regression: **73 tests / 3,678 assertions passed** (`artifacts/ledger-regression-tests.xml`). Runtime/QA images: `fleetbase-api:upgrade-ledger-20261216` and `fleetbase-api:upgrade-ledger-test-20261216`.
+
+Next gate: Registry Bridge 0.2.1 -> 0.5.1. Platform, Navigator and final deployment are not yet upgraded at this checkpoint.
+
+## Warehouse workflow source verification
+
+Pallet 0.1.0 implements product links plus availability/reserve/release/commit operations in `packages/pallet/server/src/Http/Controllers/StorefrontInventoryController.php`; these are real hooks, not placeholder methods. However, no Pallet calls exist in Storefront API 0.5.1's checkout source. `packages/storefront/server/src/Http/Controllers/v1/CheckoutController.php` creates Fleet-Ops orders through its existing checkout workflow (covered by the host checkout test). Pallet's sales fulfillment controller updates warehouse stock but does not create a Fleet-Ops delivery order. Automatic checkout-to-Pallet reservation/commit and Pallet-fulfillment-to-delivery remain unimplemented connections; preserving/upgrading these components does not add either workflow.

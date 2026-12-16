@@ -44,7 +44,9 @@ Registry Bridge gate passed: 0.2.1 -> 0.5.1 (`d50bff2`). Both service-install mi
 
 The additive permission command passed repeatability/preservation tests and added four missing permissions plus five policy grants to the copied database. Row-hash comparisons show zero missing/changed existing records across 1,606 permission rows, 46 policies, 31 roles, 20 directives, 1,630 direct/policy permission bindings, 45 policy assignments and 15 role assignments. The source deploy script now calls this additive command instead of upstream's directive-truncating command. Private proof: `artifacts/iam-preservation-check.json`. External registration, automatic updates and service checkout are disabled in the isolated preview.
 
-Next gate: VROOM 0.1.0 -> 0.1.1, followed by platform/Ember and Navigator. Final deployment is not yet performed.
+VROOM gate passed: 0.1.0 -> 0.1.1 (`3dd29cd0`); no added migrations and no pending live-schema migrations in the cloned database. Its HTTP integration test verifies an explicitly configured SaaS host/key remains in use, hosted binary mode receives only its hosted header key, and organization operators cannot read system admin settings. Responses are mocked: no external quota, registration or charge was used. The existing database already has a hosted Valhalla key and no explicit VROOM host/key; that key/configuration remains preserved. Full regression: **76 tests / 3,679 assertions passed** (`artifacts/vroom-regression-tests.xml`). Images: `fleetbase-api:upgrade-vroom-20261216` / `fleetbase-api:upgrade-vroom-test-20261216`.
+
+Next gate: platform 0.9.8, compatible Ember dependencies and remaining third-party security patches, followed by Navigator 3.0.10. Final deployment is not yet performed.
 
 ## Warehouse workflow source verification
 

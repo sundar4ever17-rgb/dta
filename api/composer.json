@@ -30,7 +30,7 @@
         "fleetbase/pallet-api": "0.1.0",
         "fleetbase/pallet-integration": "1.0.0",
         "fleetbase/valhalla-api": "0.1.0",
-        "fleetbase/vroom-api": "0.1.0",
+        "fleetbase/vroom-api": "0.1.1",
         "guzzlehttp/guzzle": "^7.0.1",
         "laravel/framework": "^12.69",
         "laravel/octane": "~2.22.0",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "811951eb146a23b9fdfbf1751d0d2414",
+    "content-hash": "eaca4152bdb3b9e48167d4a0c9d13919",
     "packages": [
         {
             "name": "aaronfrancis/fast-paginate",
@@ -3312,16 +3312,16 @@
         },
         {
             "name": "fleetbase/vroom-api",
-            "version": "0.1.0",
+            "version": "0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/fleetbase/vroom.git",
-                "reference": "1aa688c892b3e86a8ec414630cd100d8e1034588"
+                "reference": "3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/fleetbase/vroom/zipball/1aa688c892b3e86a8ec414630cd100d8e1034588",
-                "reference": "1aa688c892b3e86a8ec414630cd100d8e1034588",
+                "url": "https://api.github.com/repos/fleetbase/vroom/zipball/3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb",
+                "reference": "3dd29cd0b9c0dd22aef83fdfe1a62248c09fb2bb",
                 "shasum": ""
             },
             "require": {
@@ -3372,9 +3372,10 @@
             ],
             "support": {
                 "issues": "https://github.com/fleetbase/vroom/issues",
-                "source": "https://github.com/fleetbase/vroom/tree/v0.1.0"
+                "source": "https://github.com/fleetbase/vroom/tree/v0.1.1"
             },
-            "time": "2026-11-17T05:29:28+00:00"
+            "time": "2026-12-02T13:58:38+00:00",
+            "published-time": "2026-12-02T13:59:00+00:00"
         },
         {
             "name": "fruitcake/php-cors",

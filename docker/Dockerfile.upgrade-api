@@ -4,8 +4,12 @@ FROM ${FLEETBASE_API_BASE} AS runtime
 WORKDIR /fleetbase/api
 COPY --chown=www-data:www-data api/ ./
 RUN --mount=type=cache,id=fleetbase-upgrade-composer,target=/tmp/composer-cache,sharing=locked \
+    --mount=type=bind,source=docker/scripts/assert-frankenphp-version.php,target=/tmp/assert-frankenphp-version.php \
     rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php bootstrap/cache/packages.php bootstrap/cache/services.php \
     && COMPOSER_CACHE_DIR=/tmp/composer-cache composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader \
+    && php /tmp/assert-frankenphp-version.php /fleetbase/api/vendor/autoload.php \
+    && php scripts/extensions-core-platform.php \
+    && COMPOSER_CACHE_DIR=/tmp/composer-cache composer install --working-dir=extensions --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader \
     && APP_ENV=testing APP_DEBUG=false php artisan package:discover --ansi
 
 FROM runtime AS test

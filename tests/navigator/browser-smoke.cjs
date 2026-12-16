@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('/qa/node_modules/playwright-core');
+const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
 
 (async () => {
     const browser = await chromium.launch({
@@ -10,9 +11,12 @@ const { chromium } = require('/qa/node_modules/playwright-core');
     const errors = [];
     const apiFailures = [];
     let authenticatedOrderChecked = false;
+    let locationUploadChecked = false;
     let page;
     try {
-        const context = await browser.newContext({ viewport: { width: 430, height: 932 } });
+        const context = await browser.newContext({ viewport: { width: 430, height: 932 },
+            permissions: ['geolocation'], geolocation: { latitude: 13.111, longitude: 80.311 } });
+        await guardOriginalServices(context);
         page = await context.newPage();
         page.on('pageerror', error => errors.push(error.message));
         page.on('response', response => {
@@ -20,7 +24,7 @@ const { chromium } = require('/qa/node_modules/playwright-core');
                 apiFailures.push({ path: new URL(response.url()).pathname, status: response.status() });
             }
         });
-        const response = await page.goto('http://localhost:8080', { waitUntil: 'networkidle', timeout: 90000 });
+        const response = await page.goto(process.env.NAVIGATOR_APP_URL || 'http://localhost:8080', { waitUntil: 'networkidle', timeout: 90000 });
         assert.equal(response.status(), 200);
         await page.screenshot({ path: '/artifacts/navigator-welcome.png', fullPage: true });
         await page.getByText('I already drive with Navigator', { exact: true }).click();
@@ -43,6 +47,17 @@ const { chromium } = require('/qa/node_modules/playwright-core');
                     await page.waitForTimeout(400);
                 }
             }
+            if (process.env.NAVIGATOR_VERIFY_LOCATION === '1') {
+                const tracked = page.waitForResponse(response => response.url().includes('/drivers/' + fixture.driver_id + '/track')
+                    && response.request().method() === 'POST', { timeout: 45000 });
+                await page.getByTestId('home-go-on-duty').click();
+                const locationResponse = await tracked;
+                assert.equal(locationResponse.status(), 200, 'Online driver location must upload to Fleet-Ops');
+                const coordinates = locationResponse.request().postDataJSON();
+                assert.equal(coordinates.latitude, 13.111);
+                assert.equal(coordinates.longitude, 80.311);
+                locationUploadChecked = true;
+            }
             await page.screenshot({ path: '/artifacts/navigator-authenticated.png', fullPage: true });
             await page.getByText('Open order', { exact: true }).click();
             await page.getByText('Navigator pickup depot', { exact: true }).first().waitFor();
@@ -56,7 +71,7 @@ const { chromium } = require('/qa/node_modules/playwright-core');
         assert.equal(errors.length, 0, errors.join('\n'));
         assert.equal(apiFailures.filter(failure => /\/api\/v1\/orders(?:\/|$|\?)/.test(failure.path)).length, 0, 'Requested order APIs must succeed');
         const report = authenticatedOrderChecked ? 'navigator-browser-smoke.json' : 'navigator-public-smoke.json';
-        fs.writeFileSync('/artifacts/' + report, JSON.stringify({ authenticatedOrderChecked, errors, apiFailures }, null, 2));
+        fs.writeFileSync('/artifacts/' + report, JSON.stringify({ authenticatedOrderChecked, locationUploadChecked, errors, apiFailures }, null, 2));
     } catch (error) {
         console.log('Browser state:', (await page.locator('body').innerText()).slice(0, 1400), errors, apiFailures);
         await page.screenshot({ path: '/artifacts/navigator-browser-failure.png', fullPage: true });

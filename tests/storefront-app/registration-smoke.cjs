@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('/qa/node_modules/playwright-core');
+const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
+const mailpitUrl = process.env.MAILPIT_URL || 'http://host.docker.internal:8025';
 
 (async () => {
     const fixture = JSON.parse(fs.readFileSync('/artifacts/storefront-browser-fixture.json', 'utf8'));
@@ -8,6 +10,7 @@ const { chromium } = require('/qa/node_modules/playwright-core');
     const phone = '+919' + String(Math.floor(Math.random() * 900000000) + 100000000);
     const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox', '--host-resolver-rules=MAP localhost host.docker.internal'] });
     const context = await browser.newContext({ permissions: ['geolocation'], geolocation: { latitude: 12.9716, longitude: 77.5946 }, viewport: { width: 430, height: 932 } });
+    await guardOriginalServices(context);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -19,11 +22,11 @@ const { chromium } = require('/qa/node_modules/playwright-core');
         await page.getByRole('button', { name: 'Send email code', exact: true }).click();
         await page.getByLabel('Email verification code', { exact: true }).waitFor();
         // Local Mailpit intercepts test mail; no message goes to an external inbox.
-        const search = await context.request.get(`http://host.docker.internal:8025/api/v1/search?query=${encodeURIComponent('to:' + email)}`);
+        const search = await context.request.get(`${mailpitUrl}/api/v1/search?query=${encodeURIComponent('to:' + email)}`);
         const messages = await search.json();
         const messageId = messages.messages?.[0]?.ID;
         assert(messageId, 'Registration verification email was not received by Mailpit');
-        const mail = await (await context.request.get(`http://host.docker.internal:8025/api/v1/message/${messageId}`)).json();
+        const mail = await (await context.request.get(`${mailpitUrl}/api/v1/message/${messageId}`)).json();
         const code = (mail.Text ?? '').match(/\b\d{4,8}\b/)?.[0];
         assert(code, 'Email did not contain a verification code');
         await page.getByLabel('Email verification code', { exact: true }).fill(code);
@@ -37,7 +40,7 @@ const { chromium } = require('/qa/node_modules/playwright-core');
         await page.screenshot({ path: '/artifacts/storefront-registration.png', fullPage: true });
         fs.writeFileSync('/artifacts/storefront-registration-smoke.json', JSON.stringify({ registered: true, errors }, null, 2));
         // Remove only the verification email created by this test.
-        await context.request.delete(`http://host.docker.internal:8025/api/v1/messages`, { data: { IDs: [messageId] } });
+        await context.request.delete(`${mailpitUrl}/api/v1/messages`, { data: { IDs: [messageId] } });
         console.log('Email registration and customer session verified.');
     } catch (error) {
         console.log((await page.locator('body').innerText()).slice(-1200));

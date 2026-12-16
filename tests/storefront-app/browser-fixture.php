@@ -6,6 +6,7 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 use Fleetbase\Models\Company;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Concerns\CreatesStorefrontAppFixtures;
 
@@ -62,6 +63,11 @@ try {
         $commerce->table('products')->where('company_uuid', $company->uuid)->delete();
         $commerce->table('stores')->where('company_uuid', $company->uuid)->delete();
         $userIds = DB::table('users')->where('company_uuid', $company->uuid)->pluck('uuid');
+        $membershipIds = DB::table('company_users')->where('company_uuid', $company->uuid)->pluck('uuid');
+        $subjects = $userIds->merge($membershipIds);
+        foreach (['model_has_permissions', 'model_has_policies', 'model_has_roles'] as $table) {
+            DB::table($table)->whereIn('model_uuid', $subjects)->delete();
+        }
         DB::table('personal_access_tokens')->whereIn('tokenable_id', $userIds)->delete();
         DB::table('notifications')->whereIn('notifiable_id', $userIds)->delete();
         DB::table('verification_codes')->whereIn('meta->identity', [$data['email'], 'signup-' . $company->uuid . '@example.test'])->delete();
@@ -69,6 +75,11 @@ try {
             DB::table($table)->where('company_uuid', $company->uuid)->delete();
         }
         $transactionIds = DB::table('transactions')->where('company_uuid', $company->uuid)->pluck('uuid');
+        foreach (['ledger_journals', 'ledger_accounts'] as $table) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, 'company_uuid')) {
+                DB::table($table)->where('company_uuid', $company->uuid)->delete();
+            }
+        }
         DB::table('transaction_items')->whereIn('transaction_uuid', $transactionIds)->delete();
         foreach (['proofs', 'tracking_statuses', 'entities', 'orders', 'payloads', 'places', 'tracking_numbers', 'transactions', 'contacts', 'custom_fields', 'order_configs', 'categories', 'company_users', 'users'] as $table) {
             DB::table($table)->where('company_uuid', $company->uuid)->delete();

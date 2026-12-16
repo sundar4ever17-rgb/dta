@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '/qa/node_modules/playwright-core');
+const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
+const consoleUrl = process.env.FLEETBASE_CONSOLE_URL || 'http://localhost:4200';
+const apiUrl = process.env.FLEETBASE_API_URL || 'http://localhost:8000';
 
 (async () => {
     const browser = await chromium.launch({
@@ -14,6 +17,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '/qa/node_modules/
             viewport: { width: 1440, height: 1000 },
         });
         const page = await context.newPage();
+        await guardOriginalServices(context);
         if (process.env.FLEETBASE_API_UPSTREAM) {
             await page.route('http://localhost:8000/**', async route => {
                 const original = new URL(route.request().url());
@@ -27,7 +31,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '/qa/node_modules/
         const failedApi = [];
         page.on('pageerror', error => errors.push(error.message));
         page.on('response', response => {
-            if (response.url().startsWith('http://localhost:8000/') && response.status() >= 400) {
+            if (response.url().startsWith(apiUrl + '/') && response.status() >= 400) {
                 failedApi.push({ status: response.status(), url: response.url() });
             }
         });
@@ -48,10 +52,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '/qa/node_modules/
         ];
         const results = [];
         for (const route of routes) {
-            const response = await page.goto('http://localhost:4200' + route, { waitUntil: 'networkidle', timeout: 60000 });
+            const response = await page.goto(consoleUrl + route, { waitUntil: 'networkidle', timeout: 60000 });
+            if (route === '/customer-portal') {
+                await page.waitForURL('**/customer-portal/auth/login', { timeout: 30000 });
+            }
             await page.waitForTimeout(600);
             const text = await page.locator('body').innerText();
             assert.equal(response.status(), 200, route);
+            assert.ok(text.trim().length > 0, 'The page must render content for ' + route);
             if (route !== '/customer-portal') {
                 assert.ok(!page.url().includes('/auth'), 'Authenticated storage state is required for ' + route);
             } else {

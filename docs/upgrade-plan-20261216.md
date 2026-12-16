@@ -4,7 +4,7 @@
 
 Upgrade a separate source checkout and isolated local Compose project. Preserve the original dirty checkout and running `fleetbase` project. Do not change the existing database, storage, image tags, published ports, credentials or configuration. A deployment to the existing application/production remains subject to explicit approval after review of the tested result.
 
-Targets: platform 0.9.8; Core API 2.0.10; Fleet-Ops 0.7.7; Storefront API 0.5.1; Ledger 0.1.3; Registry Bridge 0.5.1; VROOM 0.1.1; Navigator 3.0.10. Keep Pallet 0.1.0 and Storefront App 0.1.6 pinned. Use the compatible official platform Ember dependency set.
+Targets: platform 0.9.8; Core API 2.0.10; approved Fleet-Ops 0.7.8; Storefront API 0.5.1; Ledger 0.1.3; Registry Bridge 0.5.1; VROOM 0.1.1; Navigator 3.0.10. Keep Pallet 0.1.0 and Storefront App 0.1.6 pinned. Use the compatible official platform Ember dependency set.
 
 Approved target amendment: the user selected Fleet-Ops 0.7.8 after its release on 16 December 2026. It requires Core API 2.0.10, adds tenant assignment checks and no additional migrations compared with 0.7.7. Final API and console engine targets are therefore 0.7.8.
 
@@ -31,6 +31,7 @@ Approved target amendment: the user selected Fleet-Ops 0.7.8 after its release o
 - Pallet's host Ember UI/Fleet-Ops Data overrides are intentional. Keep one compatible host copy and verify permissions, receiving and fulfillment against the upgraded Core.
 - The intermediate Composer audit still flags the intentionally not-yet-upgraded Registry Bridge and Predis, plus locked Laminas Diactoros and Octane. The platform dependency gate must address these: use Predis >=3.8.1, a patched Diactoros and an Octane release compatible with FrankenPHP 1.13.2. Upstream Octane 2.27.0 retains that minimum and fixes its Swoole advisories; this application's FrankenPHP server is not affected by those Swoole handlers. Keep advisory blocking enabled and record the final audit rather than treating this intermediate lock as final.
 - Keep existing user-facing URLs for the eventual deployment. The isolated preview gets separate ports and its own database, Redis, storage, SocketCluster, Mailpit, queue and scheduler.
+- Platform 0.9.8 disables runtime configuration by default in production frontend builds. Supply API/socket addresses explicitly through Docker build arguments, including for standalone extension frontends, while preserving the existing localhost defaults. The preview build uses API 18000/socket 13800; the original application keeps API 8000/socket 38000.
 
 ## Execution and acceptance gates
 

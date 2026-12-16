@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('/qa/node_modules/playwright-core');
+const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
 
 (async () => {
     const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true,
@@ -12,6 +13,7 @@ const { chromium } = require('/qa/node_modules/playwright-core');
     try {
         const context = await browser.newContext({ viewport: { width: 430, height: 932 }, locale: 'en-IN', timezoneId: 'Asia/Kolkata',
             permissions: ['geolocation'], geolocation: { latitude: 12.9716, longitude: 77.5946 } });
+        await guardOriginalServices(context);
         page = await context.newPage();
         page.on('pageerror', error => errors.push(error.message));
         page.on('response', response => {

@@ -16,11 +16,30 @@ use Fleetbase\Models\Company;
 use Fleetbase\Models\CompanyUser;
 use Fleetbase\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 $fixturePath = '/tmp/navigator-browser-fixture.json';
 if (($argv[1] ?? '') === 'status') {
     echo json_encode(['remaining_test_tenants' => Company::where('name', 'like', 'Navigator browser verification %')->count()]) . PHP_EOL;
+    exit;
+}
+if (($argv[1] ?? '') === 'verify-location') {
+    $fixture = json_decode(file_get_contents($fixturePath), true, flags: JSON_THROW_ON_ERROR);
+    $company = Company::where('uuid', $fixture['company_uuid'])->firstOrFail();
+    if ($company->name !== 'Navigator browser verification ' . $fixture['marker']) {
+        throw new RuntimeException('Fixture identity does not match.');
+    }
+    $driver = Driver::where('public_id', $fixture['driver_id'])->where('company_uuid', $company->uuid)->firstOrFail();
+    $position = $driver->positions()->latest('created_at')->firstOrFail();
+    if (!$driver->online || abs($driver->location->getLat() - 13.111) > 0.00001
+        || abs($driver->location->getLng() - 80.311) > 0.00001
+        || $position->company_uuid !== $company->uuid
+        || abs($position->coordinates->getLat() - 13.111) > 0.00001
+        || abs($position->coordinates->getLng() - 80.311) > 0.00001) {
+        throw new RuntimeException('Browser location was not persisted for the correct driver/tenant.');
+    }
+    echo "Browser location persisted for the assigned driver and tenant.\n";
     exit;
 }
 if (($argv[1] ?? '') === 'cleanup') {
@@ -31,6 +50,16 @@ if (($argv[1] ?? '') === 'cleanup') {
     }
     DB::transaction(function () use ($fixture) {
         DB::table('personal_access_tokens')->where('tokenable_id', $fixture['user_uuid'])->delete();
+        $memberships = DB::table('company_users')->where('company_uuid', $fixture['company_uuid'])->pluck('uuid');
+        $subjects = $memberships->push($fixture['user_uuid']);
+        foreach (['model_has_permissions', 'model_has_policies', 'model_has_roles'] as $table) {
+            DB::table($table)->whereIn('model_uuid', $subjects)->delete();
+        }
+        foreach (['positions', 'driver_duty_periods', 'driver_breaks', 'ledger_journals', 'ledger_accounts'] as $table) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, 'company_uuid')) {
+                DB::table($table)->where('company_uuid', $fixture['company_uuid'])->delete();
+            }
+        }
         foreach (['proofs', 'tracking_statuses', 'orders', 'drivers', 'payloads', 'places', 'tracking_numbers', 'custom_fields', 'order_configs', 'categories', 'company_users', 'users'] as $table) {
             DB::table($table)->where('company_uuid', $fixture['company_uuid'])->delete();
         }

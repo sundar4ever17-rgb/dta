@@ -58,6 +58,9 @@ services:
     image: fleetbase/fleetbase-api:latest
     command: ["go-crond", "--verbose", "root:./crontab"]
     restart: unless-stopped
+    volumes:
+      # Extensions installed from the registry (see application)
+      - api_extensions:/fleetbase/api/extensions
     environment:
       DATABASE_URL: "mysql://root@database/fleetbase"
       QUEUE_CONNECTION: redis
@@ -65,6 +68,9 @@ services:
       CACHE_PATH: /fleetbase/api/storage/framework/cache
       CACHE_URL: tcp://cache
       REDIS_URL: tcp://cache
+      # Keep queued jobs out of the cache database: deploy.sh runs cache:clear,
+      # which is a FLUSHDB on the cache connection.
+      REDIS_QUEUE_DB: 1
       SOCKETCLUSTER_AUTH_ENABLED: ${SOCKETCLUSTER_AUTH_ENABLED:-false}
       SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:-}
       SOCKETCLUSTER_PUBLISH_URL: http://socket:8001
@@ -74,11 +80,19 @@ services:
     depends_on:
       - database
       - cache
+      # Not for queue itself: both mount the api_extensions volume, which Docker seeds from the image when the
+      # first container that uses it is created. Created at the same time, the two copies collide ("failed to
+      # mkdir …/api_extensions/_data/core-platform: file exists") and a first `docker compose up` fails. With
+      # this, queue is created first, then scheduler, then application (which depends on queue).
+      - queue
 
   queue:
     image: fleetbase/fleetbase-api:latest
     command: ["php", "artisan", "queue:work"]
     restart: unless-stopped
+    volumes:
+      # Extensions installed from the registry (see application)
+      - api_extensions:/fleetbase/api/extensions
     healthcheck:
       test: ["CMD", "php", "artisan", "queue:status"]
       interval: 30s
@@ -91,6 +105,7 @@ services:
       CACHE_PATH: /fleetbase/api/storage/framework/cache
       CACHE_URL: tcp://cache
       REDIS_URL: tcp://cache
+      REDIS_QUEUE_DB: 1
       SOCKETCLUSTER_AUTH_ENABLED: ${SOCKETCLUSTER_AUTH_ENABLED:-false}
       SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:-}
       SOCKETCLUSTER_PUBLISH_URL: http://socket:8001
@@ -119,6 +134,9 @@ services:
     volumes:
       - ./api/.env:/fleetbase/api/.env
       - ./api/storage/app:/fleetbase/api/storage/app
+      # Extensions installed from the registry (api/extensions, its own Composer project): a named volume,
+      # seeded from the image on first start, so installs survive image upgrades. Shared with queue and scheduler.
+      - api_extensions:/fleetbase/api/extensions
     environment:
       ENVIRONMENT: development
       DATABASE_URL: "mysql://root@database/fleetbase"
@@ -127,13 +145,22 @@ services:
       CACHE_PATH: /fleetbase/api/storage/framework/cache
       CACHE_URL: tcp://cache
       REDIS_URL: tcp://cache
+      REDIS_QUEUE_DB: 1
       SESSION_DOMAIN: localhost
       BROADCAST_DRIVER: socketcluster
       MAIL_FROM_NAME: Fleetbase
       APP_NAME: Fleetbase
       LOG_CHANNEL: daily
-      REGISTRY_HOST: https://registry.fleetbase.io
-      REGISTRY_PREINSTALLED_EXTENSIONS: "true"
+      # The Registry Service extensions are installed from (registry-bridge reads it; this is its default).
+      REGISTRY_SERVICE_URL: https://registry.fleetbase.io
+      # Installs from the registry run here: the installer's queue worker starts beside Octane and reloads
+      # its workers after each install. Backend packages go to the api_extensions volume, prebuilt console
+      # engines to storage/app/registry-runtime-engines, which this API serves to the console (no rebuild).
+      REGISTRY_INSTALLER_WORKER: "true"
+      REGISTRY_INSTALLER_RELOAD_OCTANE: "true"
+      REGISTRY_HOST_MODULES_PATH: http://console:4200/host-modules.json
+      # After an image upgrade, re-resolve the installed extensions against the new core before starting.
+      EXTENSIONS_SYNC_ON_START: "true"
       OSRM_HOST: https://router.project-osrm.org
       SOCKETCLUSTER_AUTH_ENABLED: ${SOCKETCLUSTER_AUTH_ENABLED:-false}
       SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:-}
@@ -155,3 +182,6 @@ services:
       - "8000:80"
     depends_on:
       - application
+
+volumes:
+  api_extensions:

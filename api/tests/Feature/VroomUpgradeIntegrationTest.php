@@ -37,6 +37,13 @@ class VroomUpgradeIntegrationTest extends TestCase
         $user->setRelation('companyUser', $membership);
         Sanctum::actingAs($user, ['*']);
         $this->withSession(['company' => $company->uuid, 'user' => $user->uuid]);
+        $this->assertIsString(config('services.google_maps.api_key'));
+        config(['services.google_maps.api_key' => '']);
+        $this->getJson('/int/v1/fleet-ops/settings/map')->assertOk()
+            ->assertJsonPath('googleMapsApiKey', '')->assertJsonPath('mapProvider', 'leaflet');
+        config(['services.google_maps.api_key' => 'fake-map-upgrade-key']);
+        $this->getJson('/int/v1/fleet-ops/settings/map')->assertOk()
+            ->assertJsonPath('googleMapsApiKey', 'fake-map-upgrade-key');
         Http::preventStrayRequests();
         Http::fake(['*' => Http::response(['code' => 0, 'routes' => []])]);
         Setting::configure('valhalla', ['api_key' => 'fake-install-routing-upgrade']);

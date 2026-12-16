@@ -52,6 +52,7 @@ return [
 
     'google_maps' => [
         'locale' => env('GOOGLE_MAPS_LOCALE', 'us'),
-        'api_key' => env('GOOGLE_MAPS_API_KEY'),
+        // Fleet-Ops 0.7.8 requires a string even when Leaflet is used without a Google key.
+        'api_key' => (string) env('GOOGLE_MAPS_API_KEY', ''),
     ]
 ];

@@ -1,0 +1,90 @@
+[
+    {
+        "component":  "Core API",
+        "version":  "2.0.10",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\core-api",
+        "branch":  "detached HEAD",
+        "commit":  "acb70503cc994c985e963a624b376c74548544ee",
+        "dirty":  false
+    },
+    {
+        "component":  "Fleet-Ops",
+        "version":  "0.7.8",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\fleetops",
+        "branch":  "detached HEAD",
+        "commit":  "7778a95013888b4ae4a3f20c5c38b7b30ee27b41",
+        "dirty":  false
+    },
+    {
+        "component":  "Storefront API",
+        "version":  "0.5.1",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\storefront",
+        "branch":  "detached HEAD",
+        "commit":  "1b6c0b07a850e8253ec6609632b9af8165a0c3f5",
+        "dirty":  false
+    },
+    {
+        "component":  "Ledger",
+        "version":  "0.1.3",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\ledger",
+        "branch":  "detached HEAD",
+        "commit":  "c1c79e1ae4bd7d4a8cd2eaf3abfa144e70e8c31a",
+        "dirty":  false
+    },
+    {
+        "component":  "Registry Bridge",
+        "version":  "0.5.1",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\registry-bridge",
+        "branch":  "detached HEAD",
+        "commit":  "d50bff26088cd3b9ff229b8d13588a27c11c15c5",
+        "dirty":  false
+    },
+    {
+        "component":  "Pallet",
+        "version":  "0.1.0",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\pallet",
+        "branch":  "detached HEAD",
+        "commit":  "d1b07c89564fca3616e258a9166c5d008cf1a851",
+        "dirty":  false
+    },
+    {
+        "component":  "Navigator App",
+        "version":  "3.0.10",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\apps\\navigator",
+        "branch":  "detached HEAD",
+        "commit":  "b928bfbf44c870980f29a160226705d46b0c1fcd",
+        "dirty":  false
+    },
+    {
+        "component":  "Storefront App",
+        "version":  "0.1.6",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\apps\\storefront",
+        "branch":  "detached HEAD",
+        "commit":  "e64cd4cbe3fc400e5b8ffca23e85a153cb5eac94",
+        "dirty":  false
+    },
+    {
+        "component":  "Ember Core",
+        "version":  "0.4.4",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\ember-core",
+        "branch":  "detached HEAD",
+        "commit":  "b2ff3341ea81e57a1bb11f617c6f1226ce3649d7",
+        "dirty":  false
+    },
+    {
+        "component":  "Ember UI",
+        "version":  "0.4.9",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\ember-ui",
+        "branch":  "detached HEAD",
+        "commit":  "ca4895e2f92e7ee8db9e84b55e2240c679c2279d",
+        "dirty":  false
+    },
+    {
+        "component":  "Fleet-Ops Data",
+        "version":  "0.2.6",
+        "path":  "D:\\Fleetbase\\fleetbase-upgrade-20261216\\packages\\fleetops-data",
+        "branch":  "main",
+        "commit":  "30ac97c7ed6e1f7c535e0dfff894fbe7b46aba55",
+        "dirty":  false
+    }
+]

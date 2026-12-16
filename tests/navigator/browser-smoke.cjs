@@ -10,6 +10,7 @@ const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
     });
     const errors = [];
     const apiFailures = [];
+    const successfulSettings = new Set();
     let authenticatedOrderChecked = false;
     let locationUploadChecked = false;
     let page;
@@ -20,8 +21,13 @@ const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
         page = await context.newPage();
         page.on('pageerror', error => errors.push(error.message));
         page.on('response', response => {
+            const path = new URL(response.url()).pathname;
+            if (response.status() === 200 && (/\/navigator\/settings$/.test(path) || /\/organizations$/.test(path))) {
+                successfulSettings.add(path);
+            }
             if (response.url().includes('/api/') && response.status() >= 400) {
-                apiFailures.push({ path: new URL(response.url()).pathname, status: response.status() });
+                const authorization = response.request().headers().authorization || '';
+                apiFailures.push({ path, status: response.status(), credential: authorization.includes('flb_platform_') ? 'bootstrap' : 'driver' });
             }
         });
         const response = await page.goto(process.env.NAVIGATOR_APP_URL || 'http://localhost:8080', { waitUntil: 'networkidle', timeout: 90000 });
@@ -48,10 +54,11 @@ const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
                 }
             }
             if (process.env.NAVIGATOR_VERIFY_LOCATION === '1') {
-                const tracked = page.waitForResponse(response => response.url().includes('/drivers/' + fixture.driver_id + '/track')
-                    && response.request().method() === 'POST', { timeout: 45000 });
-                await page.getByTestId('home-go-on-duty').click();
-                const locationResponse = await tracked;
+                const [locationResponse] = await Promise.all([
+                    page.waitForResponse(response => response.url().includes('/drivers/' + fixture.driver_id + '/track')
+                        && response.request().method() === 'POST', { timeout: 45000 }),
+                    page.getByRole('button', { name: 'Go online', exact: true }).click(),
+                ]);
                 assert.equal(locationResponse.status(), 200, 'Online driver location must upload to Fleet-Ops');
                 const coordinates = locationResponse.request().postDataJSON();
                 assert.equal(coordinates.latitude, 13.111);
@@ -59,7 +66,7 @@ const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
                 locationUploadChecked = true;
             }
             await page.screenshot({ path: '/artifacts/navigator-authenticated.png', fullPage: true });
-            await page.getByText('Open order', { exact: true }).click();
+            await page.getByRole('button', { name: /^Open (order|waypoint)$/ }).click();
             await page.getByText('Navigator pickup depot', { exact: true }).first().waitFor();
             await page.getByText('Navigator delivery customer', { exact: true }).first().waitFor();
             await page.waitForTimeout(1000);
@@ -70,8 +77,9 @@ const { guardOriginalServices } = require('../upgrade/isolated-browser.cjs');
         await page.screenshot({ path: '/artifacts/navigator-sign-in.png', fullPage: true });
         assert.equal(errors.length, 0, errors.join('\n'));
         assert.equal(apiFailures.filter(failure => /\/api\/v1\/orders(?:\/|$|\?)/.test(failure.path)).length, 0, 'Requested order APIs must succeed');
+        assert.equal(apiFailures.filter(failure => failure.status >= 500).length, 0, 'Navigator APIs must not return server errors');
         const report = authenticatedOrderChecked ? 'navigator-browser-smoke.json' : 'navigator-public-smoke.json';
-        fs.writeFileSync('/artifacts/' + report, JSON.stringify({ authenticatedOrderChecked, locationUploadChecked, errors, apiFailures }, null, 2));
+        fs.writeFileSync('/artifacts/' + report, JSON.stringify({ authenticatedOrderChecked, locationUploadChecked, successfulSettings: [...successfulSettings], errors, apiFailures }, null, 2));
     } catch (error) {
         console.log('Browser state:', (await page.locator('body').innerText()).slice(0, 1400), errors, apiFailures);
         await page.screenshot({ path: '/artifacts/navigator-browser-failure.png', fullPage: true });

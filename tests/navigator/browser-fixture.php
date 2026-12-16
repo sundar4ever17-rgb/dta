@@ -78,7 +78,7 @@ $fixture = DB::transaction(function () use ($marker, $password) {
     $company = Company::create(['name' => 'Navigator browser verification ' . $marker]);
     $save = function ($class, string $prefix, array $attributes) {
         $model = new $class();
-        $model->forceFill(['uuid' => (string) Str::uuid(), 'public_id' => $prefix . '_' . Str::random(16), ...$attributes])->saveQuietly();
+        $model->forceFill(['uuid' => (string) Str::uuid(), 'public_id' => $prefix . '_' . Str::lower(Str::random(10)), ...$attributes])->saveQuietly();
         return $model;
     };
     $user = $save(User::class, 'user', [
